@@ -1,0 +1,107 @@
+<%- include('../partials/header', { title, libraryStyles }) %>
+<%- include('../partials/navbar') %>
+
+<main class="main-content library-content">
+  <div class="library-container">
+    <%- include('../partials/library-nav', { activeTab: 'best-category' }) %>
+
+    <section class="library-hero">
+      <div>
+        <p class="library-eyebrow">F2.3 · CORRELATED SUBQUERIES (BONUS VIEW USED)</p>
+        <h1 class="page-title">Best of the Category</h1>
+        <p class="page-subtitle">Category leaders: the most expensive book per category, and books priced above their category average.</p>
+      </div>
+      <div class="library-hero-actions">
+        <span class="subnav-bonus-badge" style="font-size: 0.85rem; padding: 6px 12px;">Bonus View: book_details</span>
+      </div>
+    </section>
+
+    <!-- (a) Most expensive book for each category -->
+    <section class="card library-section" aria-labelledby="most-exp-cat-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART A · CATEGORY PRICE LEADERS</p>
+          <h2 id="most-exp-cat-heading">Most Expensive Book per Category <span class="library-count"><%= mostExpensivePerCategory.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE b1.price = (SELECT MAX(b2.price) FROM book b2 WHERE b2.category_id = b1.category_id)</code>
+        </div>
+      </div>
+
+      <% if (mostExpensivePerCategory.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Book Title</th>
+                <th scope="col">Top Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% mostExpensivePerCategory.forEach(function(item) { %>
+                <tr>
+                  <td><span class="status-pill status-borrowed"><%= item.category_name %></span></td>
+                  <td><strong><%= item.title %></strong></td>
+                  <td><strong style="color: #16a34a;">$<%= Number(item.price).toFixed(2) %></strong></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No books found.</p>
+      <% } %>
+    </section>
+
+    <!-- (b) Books above category average -->
+    <section class="card library-section" aria-labelledby="above-cat-avg-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART B · CORRELATED CATEGORY COMPARISON</p>
+          <h2 id="above-cat-avg-heading">Books Above Their Category Average <span class="library-count"><%= aboveCategoryAvg.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE b1.price &gt; (SELECT AVG(b2.price) FROM book b2 WHERE b2.category_id = b1.category_id)</code>
+        </div>
+      </div>
+
+      <% if (aboveCategoryAvg.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Book #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Category</th>
+                <th scope="col">Book Price</th>
+                <th scope="col">Category Avg</th>
+                <th scope="col">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% aboveCategoryAvg.forEach(function(book) { %>
+                <tr>
+                  <td><span class="library-id">#<%= book.book_id %></span></td>
+                  <td><strong><%= book.title %></strong></td>
+                  <td><span class="status-pill status-borrowed"><%= book.category_name %></span></td>
+                  <td><strong style="color: #16a34a;">$<%= Number(book.price).toFixed(2) %></strong></td>
+                  <td>$<%= Number(book.category_avg_price).toFixed(2) %></td>
+                  <td>
+                    <span style="color: #059669; font-weight: 600;">
+                      +$<%= (Number(book.price) - Number(book.category_avg_price)).toFixed(2) %>
+                    </span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No books found exceeding their category average.</p>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

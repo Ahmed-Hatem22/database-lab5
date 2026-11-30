@@ -1,0 +1,111 @@
+<%- include('../partials/header', { title, libraryStyles }) %>
+<%- include('../partials/navbar') %>
+
+<main class="main-content library-content">
+  <div class="library-container">
+    <%- include('../partials/library-nav', { activeTab: 'active-members' }) %>
+
+    <section class="library-hero">
+      <div>
+        <p class="library-eyebrow">F2.4 · DERIVED TABLES &amp; EXISTS</p>
+        <h1 class="page-title">Active Members &amp; Borrowed Authors</h1>
+        <p class="page-subtitle">Track library circulation leaders above average, and authors with borrowed books.</p>
+      </div>
+    </section>
+
+    <!-- Stat banner -->
+    <div class="card" style="padding: 20px 24px; background: white; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <p class="library-eyebrow" style="margin: 0 0 4px;">ALL-MEMBERS BENCHMARK (INCLUDING 0-LOAN MEMBERS)</p>
+        <h3 style="margin: 0; color: #172033; font-size: 1.4rem;">Library Average Loans per Member: <span style="color: #4338ca;"><%= Number(avgLoansPerMember).toFixed(2) %> loans</span></h3>
+      </div>
+      <div class="sql-code-pill">
+        <code>AVG(loan_count) FROM (SELECT member LEFT JOIN loan ...)</code>
+      </div>
+    </div>
+
+    <!-- (a) Active members -->
+    <section class="card library-section" aria-labelledby="active-members-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART A · MEMBERS EXCEEDING AVERAGE LOANS</p>
+          <h2 id="active-members-heading">Circulation Champions <span class="library-count"><%= activeMembers.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE ml.loan_count &gt; avg_t.avg_loans</code>
+        </div>
+      </div>
+
+      <% if (activeMembers.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Member #</th>
+                <th scope="col">Member Name</th>
+                <th scope="col">Loans Completed</th>
+                <th scope="col">Benchmark Avg</th>
+                <th scope="col">Activity Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% activeMembers.forEach(function(member) { %>
+                <tr>
+                  <td><span class="library-id">#<%= member.member_id %></span></td>
+                  <td><strong><%= member.name %></strong></td>
+                  <td><strong style="color: #4338ca; font-size: 1.1rem;"><%= member.loan_count %> loans</strong></td>
+                  <td><%= Number(member.avg_loans_per_member).toFixed(2) %></td>
+                  <td><span class="status-pill status-borrowed">High Circulation</span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No members exceed the average loan count.</p>
+      <% } %>
+    </section>
+
+    <!-- (b) Authors with borrowed books -->
+    <section class="card library-section" aria-labelledby="borrowed-authors-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART B · AUTHORS WITH AT LEAST ONE BORROWED BOOK</p>
+          <h2 id="borrowed-authors-heading">Circulating Authors <span class="library-count"><%= authorsWithBorrowedBooks.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE EXISTS (SELECT 1 FROM book b JOIN loan l ...)</code>
+        </div>
+      </div>
+
+      <% if (authorsWithBorrowedBooks.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Author #</th>
+                <th scope="col">Author Name</th>
+                <th scope="col">Country</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% authorsWithBorrowedBooks.forEach(function(author) { %>
+                <tr>
+                  <td><span class="library-id">#<%= author.author_id %></span></td>
+                  <td><strong><%= author.name %></strong></td>
+                  <td><%= author.country %></td>
+                  <td><span class="status-pill status-borrowed">Active Inventory</span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No authors found with borrowed books.</p>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

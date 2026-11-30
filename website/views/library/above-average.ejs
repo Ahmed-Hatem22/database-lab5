@@ -1,0 +1,87 @@
+<%- include('../partials/header', { title, libraryStyles }) %>
+<%- include('../partials/navbar') %>
+
+<main class="main-content library-content">
+  <div class="library-container">
+    <%- include('../partials/library-nav', { activeTab: 'above-average' }) %>
+
+    <section class="library-hero">
+      <div>
+        <p class="library-eyebrow">F2.1 · SCALAR SUBQUERY (BONUS VIEW USED)</p>
+        <h1 class="page-title">Books Above Average Price</h1>
+        <p class="page-subtitle">Books that cost more than the average price of the library, sorted most expensive first.</p>
+      </div>
+      <div class="library-hero-actions">
+        <span class="subnav-bonus-badge" style="font-size: 0.85rem; padding: 6px 12px;">Bonus View: book_details</span>
+      </div>
+    </section>
+
+    <!-- Stat cards -->
+    <div class="library-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+      <div class="card" style="padding: 20px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+        <p class="library-eyebrow">BOOKS ABOVE AVERAGE</p>
+        <h2 style="font-size: 2rem; color: #4338ca; margin: 4px 0 0;"><%= books.length %></h2>
+      </div>
+      <div class="card" style="padding: 20px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+        <p class="library-eyebrow">LIBRARY AVERAGE PRICE</p>
+        <h2 style="font-size: 2rem; color: #0284c7; margin: 4px 0 0;">$<%= Number(avgLibraryPrice).toFixed(2) %></h2>
+      </div>
+      <div class="card" style="padding: 20px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+        <p class="library-eyebrow">HIGHEST BOOK PRICE</p>
+        <h2 style="font-size: 2rem; color: #16a34a; margin: 4px 0 0;">$<%= books.length ? Number(books[0].price).toFixed(2) : '0.00' %></h2>
+      </div>
+    </div>
+
+    <!-- Table Section -->
+    <section class="card library-section" aria-labelledby="above-avg-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">QUERY RESULTS</p>
+          <h2 id="above-avg-heading">Above Average Books <span class="library-count"><%= books.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE price &gt; (SELECT AVG(price) FROM book)</code>
+        </div>
+      </div>
+
+      <% if (books.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Book #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Author</th>
+                <th scope="col">Category</th>
+                <th scope="col">Price</th>
+                <th scope="col">Library Avg</th>
+                <th scope="col">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% books.forEach(function(book) { %>
+                <tr>
+                  <td><span class="library-id">#<%= book.book_id %></span></td>
+                  <td><strong><%= book.title %></strong></td>
+                  <td><%= book.author_name %></td>
+                  <td><span class="status-pill status-borrowed"><%= book.category_name %></span></td>
+                  <td><strong style="color: #16a34a;">$<%= Number(book.price).toFixed(2) %></strong></td>
+                  <td>$<%= Number(book.avg_library_price).toFixed(2) %></td>
+                  <td>
+                    <span style="color: #059669; font-weight: 600;">
+                      +$<%= (Number(book.price) - Number(book.avg_library_price)).toFixed(2) %>
+                    </span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No books found above average price.</p>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

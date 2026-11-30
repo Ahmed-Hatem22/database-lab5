@@ -1,0 +1,102 @@
+<%- include('../partials/header', { title, libraryStyles }) %>
+<%- include('../partials/navbar') %>
+
+<main class="main-content library-content">
+  <div class="library-container">
+    <%- include('../partials/library-nav', { activeTab: 'never-borrowed' }) %>
+
+    <section class="library-hero">
+      <div>
+        <p class="library-eyebrow">F2.2 · NOT EXISTS SUBQUERIES</p>
+        <h1 class="page-title">Never Borrowed</h1>
+        <p class="page-subtitle">Books and members with zero loan history, queried using NOT EXISTS.</p>
+      </div>
+    </section>
+
+    <!-- (a) Books Never Borrowed -->
+    <section class="card library-section" aria-labelledby="books-never-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART A · BOOKS WITH ZERO LOANS</p>
+          <h2 id="books-never-heading">Books Never Borrowed <span class="library-count"><%= unborrowedBooks.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE NOT EXISTS (SELECT 1 FROM loan l WHERE l.book_id = b.book_id)</code>
+        </div>
+      </div>
+
+      <% if (unborrowedBooks.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Book #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Price</th>
+                <th scope="col">Publish Year</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% unborrowedBooks.forEach(function(b) { %>
+                <tr>
+                  <td><span class="library-id">#<%= b.book_id %></span></td>
+                  <td><strong><%= b.title %></strong></td>
+                  <td>$<%= Number(b.price).toFixed(2) %></td>
+                  <td><%= b.publish_year %></td>
+                  <td><span class="status-pill status-unreturned">Never Borrowed</span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">All books in the library have been borrowed at least once.</p>
+      <% } %>
+    </section>
+
+    <!-- (b) Members Never Borrowed -->
+    <section class="card library-section" aria-labelledby="members-never-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART B · MEMBERS WITH ZERO LOANS</p>
+          <h2 id="members-never-heading">Members Who Never Borrowed a Book <span class="library-count"><%= inactiveMembers.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>WHERE NOT EXISTS (SELECT 1 FROM loan l WHERE l.member_id = m.member_id)</code>
+        </div>
+      </div>
+
+      <% if (inactiveMembers.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Member #</th>
+                <th scope="col">Member Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Join Date</th>
+                <th scope="col">Activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% inactiveMembers.forEach(function(m) { %>
+                <tr>
+                  <td><span class="library-id">#<%= m.member_id %></span></td>
+                  <td><strong><%= m.name %></strong></td>
+                  <td><%= m.email %></td>
+                  <td><%= new Date(m.join_date).toLocaleDateString() %></td>
+                  <td><span class="status-pill status-unreturned">0 Loans</span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">All members have borrowed at least one book.</p>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

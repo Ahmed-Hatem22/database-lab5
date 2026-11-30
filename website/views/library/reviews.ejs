@@ -1,0 +1,127 @@
+<%- include('../partials/header', { title, libraryStyles }) %>
+<%- include('../partials/navbar') %>
+
+<main class="main-content library-content">
+  <div class="library-container">
+    <%- include('../partials/library-nav', { activeTab: 'reviews' }) %>
+
+    <section class="library-hero">
+      <div>
+        <p class="library-eyebrow">F2.5 · REVIEWS &amp; RATINGS (LEFT JOIN, CASE, COALESCE, HAVING)</p>
+        <h1 class="page-title">Book Reviews &amp; Ratings</h1>
+        <p class="page-subtitle">Track member reviews, sentiment classification badges, and top-rated books.</p>
+      </div>
+    </section>
+
+    <!-- (a) Every book with reviews count and label -->
+    <section class="card library-section" aria-labelledby="all-reviews-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART A · RATINGS REPORT &amp; CLASSIFICATION</p>
+          <h2 id="all-reviews-heading">All Books Rating Summary <span class="library-count"><%= bookReviews.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>CASE &amp; COALESCE(AVG(rating), 0)</code>
+        </div>
+      </div>
+
+      <% if (bookReviews.length) { %>
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Book #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Reviews Count</th>
+                <th scope="col">Average Rating</th>
+                <th scope="col">Rating Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% bookReviews.forEach(function(item) { %>
+                <tr>
+                  <td><span class="library-id">#<%= item.book_id %></span></td>
+                  <td><strong><%= item.title %></strong></td>
+                  <td><%= item.review_count %> review<%= item.review_count === 1 ? '' : 's' %></td>
+                  <td>
+                    <% if (item.review_count > 0) { %>
+                      <strong style="color: #d97706;">★ <%= Number(item.avg_rating).toFixed(2) %> / 5.00</strong>
+                    <% } else { %>
+                      <span style="color: #94a3b8;">0.00 (No reviews)</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (item.rating_label === 'Excellent') { %>
+                      <span class="status-pill" style="background: #dcfce7; color: #15803d; font-weight: 700;">★ Excellent (&ge; 4.5)</span>
+                    <% } else if (item.rating_label === 'Good') { %>
+                      <span class="status-pill" style="background: #e0f2fe; color: #0369a1; font-weight: 700;">Good (&ge; 3.5)</span>
+                    <% } else if (item.rating_label === 'Fair') { %>
+                      <span class="status-pill" style="background: #fef3c7; color: #b45309; font-weight: 700;">Fair (&lt; 3.5)</span>
+                    <% } else { %>
+                      <span class="status-pill" style="background: #f1f5f9; color: #64748b;">No review</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No books found.</p>
+      <% } %>
+    </section>
+
+    <!-- (b) Books above average rating (HAVING) -->
+    <section class="card library-section" aria-labelledby="above-avg-reviews-heading">
+      <div class="library-section-heading">
+        <div>
+          <p class="library-eyebrow">PART B · BOOKS ABOVE OVERALL RATING AVERAGE</p>
+          <h2 id="above-avg-reviews-heading">Top-Rated Books <span class="library-count"><%= topRatedBooks.length %></span></h2>
+        </div>
+        <div class="sql-code-pill">
+          <code>HAVING AVG(r.rating) &gt; (SELECT AVG(rating) FROM review)</code>
+        </div>
+      </div>
+
+      <% if (topRatedBooks.length) { %>
+        <p style="margin: 0 0 16px; color: #64748b;">
+          Overall average across all library reviews: 
+          <strong style="color: #4338ca;"><%= Number(overallAvgRating).toFixed(2) %> / 5.00</strong>
+        </p>
+
+        <div class="library-table-wrap">
+          <table class="library-table">
+            <thead>
+              <tr>
+                <th scope="col">Book #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Book Avg Rating</th>
+                <th scope="col">Overall Library Avg</th>
+                <th scope="col">Surplus Rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% topRatedBooks.forEach(function(book) { %>
+                <tr>
+                  <td><span class="library-id">#<%= book.book_id %></span></td>
+                  <td><strong><%= book.title %></strong></td>
+                  <td><strong style="color: #16a34a;">★ <%= Number(book.book_avg_rating).toFixed(2) %></strong></td>
+                  <td>★ <%= Number(book.overall_avg_rating).toFixed(2) %></td>
+                  <td>
+                    <span style="color: #15803d; font-weight: 700;">
+                      +<%= (Number(book.book_avg_rating) - Number(book.overall_avg_rating)).toFixed(2) %> ★
+                    </span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="library-empty">No books above the overall rating average.</p>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
